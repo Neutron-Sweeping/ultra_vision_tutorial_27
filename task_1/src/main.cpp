@@ -99,7 +99,7 @@ int main(int argc, char **argv)
                               << std::endl;
 
                     //  画装甲板角点 + 缩放 + 显示
-                    tool::show_gui(img, armor.points);
+                    tool::draw_gui(img, armor.points);
                 }
             }
         }
