@@ -8,14 +8,22 @@
 namespace task
 {
 
-    std::vector<Armor> Detector::detect(const cv::Mat & bgr_img){
-        // 彩色图转灰度图
+    std::vector<Armor> Detector::detect(const cv::Mat & bgr_img, bool low_light_fallback){
+    // 二值化阈值按输入亮度自适应：
+    //   170 —— 正常曝光的视频帧，误检最少（视频用这个）
+    //   100 —— vision/picture.jpg 这类整体偏暗的图，灰度最大值只有 160，
+    //          用 170 一个轮廓都取不到（图片用这个）
+    // 策略：先用 170；只有调用方显式要求（low_light_fallback）且一个装甲板
+    // 都没找到时，才退到 100 重试。视频流不开这个开关，行为和原来完全一致。
+    auto detect_with_threshold = [this, &bgr_img](int thresh) -> std::vector<Armor>
+    {
+    // 彩色图转灰度图
     cv::Mat gray_img;
     cv::cvtColor(bgr_img, gray_img, cv::COLOR_BGR2GRAY);
 
     // 进行二值化
     cv::Mat binary_img;
-    cv::threshold(gray_img, binary_img, 170, 255, cv::THRESH_BINARY);
+    cv::threshold(gray_img, binary_img, thresh, 255, cv::THRESH_BINARY);
 
     // 获取轮廓点
     std::vector<std::vector<cv::Point>> contours;
@@ -62,8 +70,14 @@ namespace task
     }
 
     return armors;
+    };
 
+    auto armors = detect_with_threshold(170);
+    if (armors.empty() && low_light_fallback)
+        armors = detect_with_threshold(100);
+    return armors;
     }
+
     bool Detector::check_geometry(const Lightbar & lightbar){
         auto angle_ok = (lightbar.angle_error * 57.3) < 45; // degree
         auto ratio_ok = lightbar.ratio > 1.5 && lightbar.ratio < 20;

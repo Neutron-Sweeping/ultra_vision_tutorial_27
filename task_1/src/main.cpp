@@ -63,7 +63,8 @@ int main(int argc, char **argv)
                 break;
         }
 
-        auto armors = detector.detect(img);
+        // 单张图片多半是静态调试用图，亮度可能偏低，允许它回退到低阈值
+        auto armors = detector.detect(img, single_shot);
 
         if (!armors.empty())
         {
