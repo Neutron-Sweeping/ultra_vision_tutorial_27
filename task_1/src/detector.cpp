@@ -1,5 +1,10 @@
 #include "../include/detector.hpp"
 
+#include <algorithm>
+#include <cmath>
+#include <iterator>
+#include <list>
+
 namespace task
 {
 
