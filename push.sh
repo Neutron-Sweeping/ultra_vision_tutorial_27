@@ -36,9 +36,11 @@ if ! git remote get-url "$REMOTE" > /dev/null 2>&1; then
 fi
 
 echo "→ 1/4 拉取老师仓库的最新提交 (origin/$BRANCH)"
-if ! git pull --rebase --quiet origin "$BRANCH"; then
-    echo "⚠ 拉取失败（可能没网或上游有冲突），先继续用本地版本提交。" >&2
-    git rebase --abort > /dev/null 2>&1 || true
+# 用 merge 而不是 rebase：本地有合并提交时 rebase 会乱，merge 更稳
+if ! git pull --no-rebase --no-edit --quiet origin "$BRANCH"; then
+    echo "⚠ 拉取失败（可能没网或和老师的改动有冲突），已中止本次拉取，先继续用本地版本提交。" >&2
+    echo "  冲突文件需要手动解决后再提交。" >&2
+    git merge --abort > /dev/null 2>&1 || true
 fi
 
 echo "→ 2/4 检查改动"
